@@ -25,6 +25,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import Agenda from './components/Agenda';
 import Financeiro from './components/Financeiro';
+import Alunos from './components/Alunos';
 
 interface Student {
   id: number;
@@ -37,7 +38,7 @@ interface Student {
 }
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<'dashboard' | 'agenda' | 'financeiro'>('dashboard');
+  const [currentView, setCurrentView] = useState<'dashboard' | 'alunos' | 'agenda' | 'financeiro'>('dashboard');
   const [students, setStudents] = useState<Student[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -113,7 +114,12 @@ export default function App() {
               active={currentView === 'dashboard'} 
               onClick={() => setCurrentView('dashboard')}
             />
-            <NavItem icon={<Users size={20} />} label="Alunos" disabled />
+            <NavItem 
+              icon={<Users size={20} />} 
+              label="Alunos" 
+              active={currentView === 'alunos'}
+              onClick={() => setCurrentView('alunos')}
+            />
             <NavItem 
               icon={<Calendar size={20} />} 
               label="Agenda" 
@@ -166,6 +172,8 @@ export default function App() {
           <Agenda />
         ) : currentView === 'financeiro' ? (
           <Financeiro />
+        ) : currentView === 'alunos' ? (
+          <Alunos />
         ) : (
           <div className="p-8 overflow-y-auto">
             <div className="mb-8">
