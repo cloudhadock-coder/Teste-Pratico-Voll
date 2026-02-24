@@ -23,6 +23,8 @@ import {
   X
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import Agenda from './components/Agenda';
+import Financeiro from './components/Financeiro';
 
 interface Student {
   id: number;
@@ -35,6 +37,7 @@ interface Student {
 }
 
 export default function App() {
+  const [currentView, setCurrentView] = useState<'dashboard' | 'agenda' | 'financeiro'>('dashboard');
   const [students, setStudents] = useState<Student[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -104,10 +107,25 @@ export default function App() {
           </div>
           
           <nav className="space-y-1">
-            <NavItem icon={<LayoutDashboard size={20} />} label="Dashboard" active />
-            <NavItem icon={<Users size={20} />} label="Alunos" />
-            <NavItem icon={<Calendar size={20} />} label="Agenda" disabled />
-            <NavItem icon={<TrendingUp size={20} />} label="Financeiro" disabled />
+            <NavItem 
+              icon={<LayoutDashboard size={20} />} 
+              label="Dashboard" 
+              active={currentView === 'dashboard'} 
+              onClick={() => setCurrentView('dashboard')}
+            />
+            <NavItem icon={<Users size={20} />} label="Alunos" disabled />
+            <NavItem 
+              icon={<Calendar size={20} />} 
+              label="Agenda" 
+              active={currentView === 'agenda'}
+              onClick={() => setCurrentView('agenda')}
+            />
+            <NavItem 
+              icon={<TrendingUp size={20} />} 
+              label="Financeiro" 
+              active={currentView === 'financeiro'}
+              onClick={() => setCurrentView('financeiro')}
+            />
           </nav>
         </div>
         
@@ -120,7 +138,7 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1 flex flex-col">
         {/* Header */}
-        <header className="h-16 bg-white border-bottom border-slate-200 flex items-center justify-between px-8">
+        <header className="h-16 bg-white border-bottom border-slate-200 flex items-center justify-between px-8 shrink-0">
           <div className="relative w-96">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
             <input 
@@ -132,24 +150,31 @@ export default function App() {
             />
           </div>
           
-          <button 
-            onClick={() => setIsModalOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors shadow-sm"
-          >
-            <UserPlus size={18} />
-            Novo Aluno
-          </button>
+          {currentView === 'dashboard' && (
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors shadow-sm"
+            >
+              <UserPlus size={18} />
+              Novo Aluno
+            </button>
+          )}
         </header>
 
-        {/* Dashboard Content */}
-        <div className="p-8 overflow-y-auto">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-slate-800 mb-1">Bem-vindo ao VOLL</h2>
-            <p className="text-slate-500 text-sm">Gerencie seus alunos e acompanhe o crescimento do seu studio.</p>
-          </div>
+        {/* Dynamic Content */}
+        {currentView === 'agenda' ? (
+          <Agenda />
+        ) : currentView === 'financeiro' ? (
+          <Financeiro />
+        ) : (
+          <div className="p-8 overflow-y-auto">
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-slate-800 mb-1">Bem-vindo ao VOLL</h2>
+              <p className="text-slate-500 text-sm">Gerencie seus alunos e acompanhe o crescimento do seu studio.</p>
+            </div>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            {/* Stats Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <StatCard 
               label="Total de Alunos" 
               value={stats.total} 
@@ -244,6 +269,7 @@ export default function App() {
             </div>
           </div>
         </div>
+        )}
       </main>
 
       {/* Add Student Modal */}
@@ -357,9 +383,11 @@ export default function App() {
   );
 }
 
-function NavItem({ icon, label, active = false, disabled = false }: { icon: React.ReactNode, label: string, active?: boolean, disabled?: boolean }) {
+function NavItem({ icon, label, active = false, disabled = false, onClick }: { icon: React.ReactNode, label: string, active?: boolean, disabled?: boolean, onClick?: () => void }) {
   return (
-    <div className={`
+    <div 
+      onClick={disabled ? undefined : onClick}
+      className={`
       flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all group
       ${active ? 'bg-emerald-50 text-emerald-700' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-700'}
       ${disabled ? 'opacity-40 cursor-not-allowed grayscale' : ''}
